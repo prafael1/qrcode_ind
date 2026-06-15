@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Controle de Pedidos</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #1a1d27;
+      border-bottom: 2px solid #f97316;
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #f97316;
+    }
+
+    header span {
+      font-size: 0.75rem;
+      color: #64748b;
+      margin-left: auto;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px 32px;
+    }
+
+    /* FORM */
+    .form-card {
+      background: #1a1d27;
+      border: 1px solid #2d3148;
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 32px;
+    }
+
+    .form-card h2 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #64748b;
+      margin-bottom: 16px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+    }
+
+    input, select {
+      background: #0f1117;
+      border: 1px solid #2d3148;
+      border-radius: 6px;
+      padding: 10px 12px;
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #f97316;
+    }
+
+    select option { background: #1a1d27; }
+
+    .btn-add {
+      align-self: flex-end;
+      background: #f97316;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 28px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-add:hover { background: #ea6c0a; }
+
+    /* TABLE */
+    .table-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .table-header h2 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #64748b;
+    }
+
+    #total-badge {
+      background: #f97316;
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 99px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 8px;
+      border: 1px solid #2d3148;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    thead {
+      background: #1a1d27;
+    }
+
+    th {
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      border-bottom: 1px solid #2d3148;
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid #1e2233;
+      transition: background 0.15s;
+    }
+
+    tbody tr:hover { background: #1a1d27; }
+
+    td {
+      padding: 12px 16px;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+
+    /* STATUS BADGE */
+    .status {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .status-aguardando  { background: #1e293b; color: #94a3b8; }
+    .status-produzindo  { background: #1c3048; color: #38bdf8; }
+    .status-produzido   { background: #1a3a2a; color: #4ade80; }
+    .status-doca        { background: #2d2a14; color: #facc15; }
+    .status-carregado   { background: #1f2d1a; color: #86efac; }
+
+    /* ACTIONS */
+    .btn-action {
+      background: none;
+      border: 1px solid #2d3148;
+      border-radius: 5px;
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      color: #94a3b8;
+      transition: all 0.2s;
+      margin-right: 4px;
+    }
+
+    .btn-action:hover { border-color: #f97316; color: #f97316; }
+    .btn-delete:hover { border-color: #ef4444; color: #ef4444; }
+
+    /* EMPTY STATE */
+    #empty-state {
+      text-align: center;
+      padding: 48px;
+      color: #64748b;
+      font-size: 0.9rem;
+    }
+
+    /* TOAST */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #f97316;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.3s;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    #toast.show { opacity: 1; transform: translateY(0); }
+
+    /* MODAL EDIÇÃO */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: #1a1d27;
+      border: 1px solid #2d3148;
+      border-radius: 10px;
+      padding: 28px;
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .modal h3 {
+      font-size: 1rem;
+      color: #f97316;
+      margin-bottom: 20px;
+    }
+
+    .modal .form-grid { grid-template-columns: 1fr 1fr; }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 20px;
+    }
+
+    .btn-cancel {
+      background: none;
+      border: 1px solid #2d3148;
+      color: #94a3b8;
+      border-radius: 6px;
+      padding: 8px 20px;
+      cursor: pointer;
+      font-size: 0.875rem;
+    }
+
+    .btn-save {
+      background: #f97316;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 20px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
+
+    @media (max-width: 640px) {
+      .container { padding: 16px; }
+      .form-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>📦 Controle de Pedidos</h1>
+  <span id="live-indicator">● Conectando...</span>
+</header>
+
+<div class="container">
+
+  <!-- FORMULÁRIO -->
+  <div class="form-card">
+    <h2>Novo Pedido</h2>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Nº Pedido</label>
+        <input type="text" id="f-pedido" placeholder="EX: 12345" />
+      </div>
+      <div class="form-group">
+        <label>Cliente</label>
+        <input type="text" id="f-cliente" placeholder="Nome do cliente" />
+      </div>
+      <div class="form-group">
+        <label>Carga</label>
+        <input type="text" id="f-carga" placeholder="Descrição da carga" />
+      </div>
+      <div class="form-group">
+        <label>Agendamento</label>
+        <input type="date" id="f-agendamento" />
+      </div>
+      <div class="form-group">
+        <label>Cidade</label>
+        <input type="text" id="f-cidade" placeholder="Cidade de destino" />
+      </div>
+      <div class="form-group">
+        <label>Data Carregamento</label>
+        <input type="date" id="f-datacarreg" />
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="f-status">
+          <option value="aguardando">Aguardando Programação</option>
+          <option value="produzindo">Produzindo</option>
+          <option value="produzido">Produzido</option>
+          <option value="doca">Na Doca</option>
+          <option value="carregado">Carregado</option>
+        </select>
+      </div>
+      <div class="form-group" style="justify-content: flex-end;">
+        <button class="btn-add" onclick="adicionarPedido()">+ Adicionar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABELA -->
+  <div class="table-header">
+    <h2>Pedidos em Aberto</h2>
+    <span id="total-badge">0</span>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Nº Pedido</th>
+          <th>Cliente</th>
+          <th>Carga</th>
+          <th>Agendamento</th>
+          <th>Cidade</th>
+          <th>Dt. Carregamento</th>
+          <th>Status</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody id="tabela-body">
+      </tbody>
+    </table>
+    <div id="empty-state">Nenhum pedido cadastrado ainda.</div>
+  </div>
+
+</div>
+
+<!-- MODAL EDIÇÃO -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h3>Editar Pedido</h3>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Nº Pedido</label>
+        <input type="text" id="m-pedido" />
+      </div>
+      <div class="form-group">
+        <label>Cliente</label>
+        <input type="text" id="m-cliente" />
+      </div>
+      <div class="form-group">
+        <label>Carga</label>
+        <input type="text" id="m-carga" />
+      </div>
+      <div class="form-group">
+        <label>Agendamento</label>
+        <input type="date" id="m-agendamento" />
+      </div>
+      <div class="form-group">
+        <label>Cidade</label>
+        <input type="text" id="m-cidade" />
+      </div>
+      <div class="form-group">
+        <label>Data Carregamento</label>
+        <input type="date" id="m-datacarreg" />
+      </div>
+      <div class="form-group" style="grid-column: span 2;">
+        <label>Status</label>
+        <select id="m-status">
+          <option value="aguardando">Aguardando Programação</option>
+          <option value="produzindo">Produzindo</option>
+          <option value="produzido">Produzido</option>
+          <option value="doca">Na Doca</option>
+          <option value="carregado">Carregado</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="fecharModal()">Cancelar</button>
+      <button class="btn-save" onclick="salvarEdicao()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- FIREBASE -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getDatabase, ref, push, onValue, update, remove }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBhAtHE0lwpCH_MIlLGzd4iiM-lNAZjKiA",
+    authDomain: "pedidos-empresa-59c1d.firebaseapp.com",
+    databaseURL: "https://pedidos-empresa-59c1d-default-rtdb.firebaseio.com",
+    projectId: "pedidos-empresa-59c1d",
+    storageBucket: "pedidos-empresa-59c1d.firebasestorage.app",
+    messagingSenderId: "21893151339",
+    appId: "1:21893151339:web:a6a1f995eeba30f0278f2e"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db  = getDatabase(app);
+  const pedidosRef = ref(db, "pedidos");
+
+  // Status labels e classes
+  const statusMap = {
+    aguardando: { label: "Aguardando Prog.", cls: "status-aguardando" },
+    produzindo:  { label: "Produzindo",        cls: "status-produzindo"  },
+    produzido:   { label: "Produzido",          cls: "status-produzido"   },
+    doca:        { label: "Na Doca",            cls: "status-doca"        },
+    carregado:   { label: "Carregado",          cls: "status-carregado"   },
+  };
+
+  function formatDate(val) {
+    if (!val) return "—";
+    const [y, m, d] = val.split("-");
+    return `${d}/${m}/${y}`;
+  }
+
+  // ESCUTA TEMPO REAL
+  onValue(pedidosRef, (snapshot) => {
+    const tbody = document.getElementById("tabela-body");
+    const empty = document.getElementById("empty-state");
+    const badge = document.getElementById("total-badge");
+    tbody.innerHTML = "";
+
+    const data = snapshot.val();
+    if (!data) {
+      empty.style.display = "block";
+      badge.textContent = "0";
+      return;
+    }
+
+    empty.style.display = "none";
+    const entries = Object.entries(data);
+    badge.textContent = entries.length;
+
+    entries.forEach(([id, p]) => {
+      const s = statusMap[p.status] || statusMap["aguardando"];
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><strong>${p.pedido || "—"}</strong></td>
+        <td>${p.cliente || "—"}</td>
+        <td>${p.carga || "—"}</td>
+        <td>${formatDate(p.agendamento)}</td>
+        <td>${p.cidade || "—"}</td>
+        <td>${formatDate(p.datacarreg)}</td>
+        <td><span class="status ${s.cls}">${s.label}</span></td>
+        <td>
+          <button class="btn-action" onclick="abrirModal('${id}')">✏️ Editar</button>
+          <button class="btn-action btn-delete" onclick="excluirPedido('${id}')">🗑️</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    document.getElementById("live-indicator").textContent = "● Ao vivo";
+    document.getElementById("live-indicator").style.color = "#4ade80";
+  });
+
+  // ADICIONAR
+  window.adicionarPedido = function () {
+    const pedido    = document.getElementById("f-pedido").value.trim();
+    const cliente   = document.getElementById("f-cliente").value.trim();
+    const carga     = document.getElementById("f-carga").value.trim();
+    const agendamento = document.getElementById("f-agendamento").value;
+    const cidade    = document.getElementById("f-cidade").value.trim();
+    const datacarreg = document.getElementById("f-datacarreg").value;
+    const status    = document.getElementById("f-status").value;
+
+    if (!pedido || !cliente) {
+      showToast("⚠️ Preencha pelo menos Nº Pedido e Cliente.");
+      return;
+    }
+
+    push(pedidosRef, { pedido, cliente, carga, agendamento, cidade, datacarreg, status })
+      .then(() => {
+        showToast("✅ Pedido adicionado!");
+        ["f-pedido","f-cliente","f-carga","f-agendamento","f-cidade","f-datacarreg"].forEach(id => {
+          document.getElementById(id).value = "";
+        });
+        document.getElementById("f-status").value = "aguardando";
+      })
+      .catch(() => showToast("❌ Erro ao salvar. Verifique as regras do Firebase."));
+  };
+
+  // EDITAR
+  let editandoId = null;
+
+  window.abrirModal = function (id) {
+    editandoId = id;
+    const row = document.querySelector(`[onclick="abrirModal('${id}')"]`).closest("tr");
+    const cells = row.querySelectorAll("td");
+    // Buscar dados direto do firebase via snapshot seria ideal,
+    // mas vamos pegar dos campos da linha por simplicidade
+    // Na próxima versão, guardar snapshot em memória
+    document.getElementById("modal").classList.add("open");
+  };
+
+  // Armazena dados em memória para edição
+  let dadosEmMemoria = {};
+
+  onValue(pedidosRef, (snapshot) => {
+    dadosEmMemoria = snapshot.val() || {};
+  });
+
+  window.abrirModal = function (id) {
+    editandoId = id;
+    const p = dadosEmMemoria[id];
+    if (!p) return;
+    document.getElementById("m-pedido").value     = p.pedido || "";
+    document.getElementById("m-cliente").value    = p.cliente || "";
+    document.getElementById("m-carga").value      = p.carga || "";
+    document.getElementById("m-agendamento").value = p.agendamento || "";
+    document.getElementById("m-cidade").value     = p.cidade || "";
+    document.getElementById("m-datacarreg").value = p.datacarreg || "";
+    document.getElementById("m-status").value     = p.status || "aguardando";
+    document.getElementById("modal").classList.add("open");
+  };
+
+  window.fecharModal = function () {
+    document.getElementById("modal").classList.remove("open");
+    editandoId = null;
+  };
+
+  window.salvarEdicao = function () {
+    if (!editandoId) return;
+    const atualizado = {
+      pedido:      document.getElementById("m-pedido").value.trim(),
+      cliente:     document.getElementById("m-cliente").value.trim(),
+      carga:       document.getElementById("m-carga").value.trim(),
+      agendamento: document.getElementById("m-agendamento").value,
+      cidade:      document.getElementById("m-cidade").value.trim(),
+      datacarreg:  document.getElementById("m-datacarreg").value,
+      status:      document.getElementById("m-status").value,
+    };
+    update(ref(db, `pedidos/${editandoId}`), atualizado)
+      .then(() => { showToast("✅ Pedido atualizado!"); fecharModal(); })
+      .catch(() => showToast("❌ Erro ao atualizar."));
+  };
+
+  // EXCLUIR
+  window.excluirPedido = function (id) {
+    if (!confirm("Excluir este pedido?")) return;
+    remove(ref(db, `pedidos/${id}`))
+      .then(() => showToast("🗑️ Pedido removido."))
+      .catch(() => showToast("❌ Erro ao remover."));
+  };
+
+  // TOAST
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 3000);
+  }
+
+  window.showToast = showToast;
+</script>
+
+</body>
+</html>
